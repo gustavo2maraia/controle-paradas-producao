@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#142b45">
+<title>Controle de Paradas | Produção</title>
+<style>
+:root{--navy:#142b45;--blue:#2364aa;--bg:#f3f6fa;--card:#fff;--text:#182433;--muted:#64748b;--line:#e3e9f0;--green:#15803d;--red:#b42318;--amber:#a16207;--shadow:0 8px 28px rgba(20,43,69,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:650}
+.app{min-height:100vh}.topbar{background:var(--navy);color:#fff;padding:18px max(18px,calc((100% - 1280px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:18px}.brand h1{font-size:18px;margin:0}.brand small{display:block;color:#c6d5e5;font-size:12px}.top-actions{display:flex;align-items:center;gap:8px}.pill{border:1px solid #ffffff44;color:#e6edf5;border-radius:99px;padding:6px 10px;font-size:12px}
+.shell{max-width:1280px;margin:0 auto;padding:22px 18px 48px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.nav button{background:#e7edf4;color:#41536a}.nav button.active{background:var(--navy);color:white}
+.view{display:none}.view.active{display:block}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin:4px 0 18px}.pagehead h2{margin:0;font-size:24px}.sub{color:var(--muted);margin:4px 0 0}.primary{background:var(--blue);color:#fff}.secondary{background:#e8eef5;color:#20364f}.danger{background:#feeceb;color:var(--red)}.success{background:#e7f6ec;color:var(--green)}.small{padding:7px 10px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}.metric-label{color:var(--muted);font-size:13px}.metric{font-size:30px;font-weight:800;letter-spacing:-1px;margin-top:7px}.metric-note{font-size:12px;color:var(--muted);margin-top:4px}.section{margin-top:18px}.section h3{font-size:17px;margin:0 0 12px}.split{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.list{display:flex;flex-direction:column;gap:9px}.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;justify-content:space-between;gap:12px;align-items:center}.item strong{display:block}.muted{color:var(--muted);font-size:13px}.status{font-size:11px;font-weight:750;border-radius:99px;padding:4px 8px;background:#fff2d9;color:#8a5700}.status.closed{background:#e7f6ec;color:#176b36}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:13px;font-weight:700;color:#34465b}.field input,.field select,.field textarea{width:100%;border:1px solid #d5dee8;border-radius:10px;background:#fff;padding:11px 12px;color:var(--text);outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2364aa18}.field textarea{min-height:84px;resize:vertical}.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff}.table{width:100%;border-collapse:collapse;min-width:760px}.table th,.table td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}.table th{background:#f7f9fc;color:#526176;font-size:12px;text-transform:uppercase;letter-spacing:.04em}.table tr:last-child td{border-bottom:0}.table td{font-size:13px}.actions{display:flex;gap:6px;white-space:nowrap}.empty{padding:28px;text-align:center;color:var(--muted)}
+.notice{border:1px solid #f0d59b;background:#fff8e8;color:#76500a;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:16px}.notice.ok{border-color:#b7dfc3;background:#effaf2;color:#176b36}.hidden{display:none!important}.tag{display:inline-block;background:#edf2f7;color:#42556c;padding:3px 7px;border-radius:7px;font-size:11px;font-weight:700}
+.login{max-width:420px;margin:8vh auto;padding:24px}.login h2{margin-top:0}.footer{margin-top:24px;color:var(--muted);font-size:12px;text-align:center}
+.report-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.report-total{font-size:22px;font-weight:800}.line-report{margin:14px 0}.line-report h4{margin:0 0 8px}.line-total{font-size:13px;color:var(--muted);font-weight:600}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.topbar{padding:14px}.brand h1{font-size:15px}.pill{display:none}.shell{padding:16px 12px 32px}.pagehead{flex-direction:column}.pagehead h2{font-size:21px}.grid{gap:9px}.card{padding:13px}.metric{font-size:24px}.formgrid,.filters{grid-template-columns:1fr}.form-actions{flex-direction:column}.form-actions button{width:100%}.nav{display:grid;grid-template-columns:repeat(3,1fr)}.nav button{padding:9px 6px;font-size:12px}}
+@media print{body{background:#fff}.topbar,.nav,.no-print,.footer{display:none!important}.shell{padding:0;max-width:none}.view{display:none!important}#reports.view.active{display:block!important}.card{box-shadow:none}.tablewrap{overflow:visible}.table{min-width:0}.table th,.table td{font-size:10px;padding:6px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="logo">CP</div><div><h1>Controle de Paradas</h1><small>Registro e acompanhamento da produção</small></div></div>
+  <div class="top-actions"><span id="connectionBadge" class="pill">Modo local</span><button id="logoutBtn" class="small secondary hidden">Sair</button></div>
+</header>
+
+<main id="loginScreen" class="card login hidden">
+  <h2>Acesso ao sistema</h2><p class="sub">Entre com seu usuário cadastrado no Supabase.</p>
+  <div class="field" style="margin-top:18px"><label>E-mail</label><input id="loginEmail" type="email" autocomplete="username"></div>
+  <div class="field" style="margin-top:12px"><label>Senha</label><input id="loginPassword" type="password" autocomplete="current-password"></div>
+  <button id="loginBtn" class="primary" style="width:100%;margin-top:16px">Entrar</button>
+  <p id="loginError" class="muted"></p>
+</main>
+
+<div id="mainApp" class="shell">
+  <nav class="nav no-print">
+    <button class="active" data-view="dashboard">Painel</button>
+    <button data-view="register">Registrar parada</button>
+    <button data-view="history">Histórico</button>
+    <button data-view="reports">Relatórios</button>
+    <button data-view="recurrence">Reincidência</button>
+    <button data-view="settings">Configurações</button>
+  </nav>
+
+  <section id="dashboard" class="view active">
+    <div class="pagehead"><div><h2>Painel de produção</h2><p class="sub">Visão geral das paradas registradas.</p></div><button class="primary no-print" onclick="showView('register')">＋ Registrar parada</button></div>
+    <div id="localNotice" class="notice">Os registros estão sendo salvos somente neste navegador. Para compartilhar os dados entre operadores e dispositivos, configure o banco de dados Supabase.</div>
+    <div class="grid">
+      <div class="card"><div class="metric-label">Paradas hoje</div><div class="metric" id="mTodayCount">0</div><div class="metric-note">Ocorrências registradas</div></div>
+      <div class="card"><div class="metric-label">Tempo parado hoje</div><div class="metric" id="mTodayDuration">0 min</div><div class="metric-note">Somatório das durações</div></div>
+      <div class="card"><div class="metric-label">Paradas em andamento</div><div class="metric" id="mOpen">0</div><div class="metric-note">Registros sem horário final</div></div>
+      <div class="card"><div class="metric-label">Linha com maior parada hoje</div><div class="metric" id="mTopLine" style="font-size:19px">—</div><div class="metric-note" id="mTopLineTime">0 min</div></div>
+    </div>
+    <div class="split section">
+      <div class="card"><h3>Tempo parado por linha — hoje</h3><div id="lineSummary" class="list"></div></div>
+      <div class="card"><h3>Paradas em andamento</h3><div id="openList" class="list"></div></div>
+    </div>
+  </section>
+
+  <section id="register" class="view">
+    <div class="pagehead"><div><h2 id="formTitle">Registrar parada</h2><p class="sub">Informe a ocorrência e os horários manualmente.</p></div></div>
+    <div class="card">
+      <form id="stopForm">
+        <input type="hidden" id="recordId">
+        <div class="formgrid">
+          <div class="field"><label for="line">Linha de produção *</label><select id="line" required><option value="">Selecione a linha</option></select></div>
+          <div class="field hidden" id="equipmentWrap"><label for="equipment">Equipamento / ponto da parada *</label><select id="equipment"><option value="">Selecione</option></select></div>
+          <div class="field"><label for="category">Motivo da parada *</label><select id="category" required><option value="">Selecione o motivo</option></select></div>
+          <div class="field full"><label for="description">Descrição do ocorrido *</label><textarea id="description" required placeholder="Descreva brevemente o que aconteceu..."></textarea></div>
+          <div class="field"><label for="startAt">Horário de início *</label><input id="startAt" type="datetime-local" required></div>
+          <div class="field"><label for="endAt">Horário de término</label><input id="endAt" type="datetime-local"><span class="muted">Deixe em branco se a parada ainda estiver acontecendo.</span></div>
+        </div>
+        <div id="durationPreview" class="notice hidden" style="margin-top:14px"></div>
+        <div class="form-actions"><button type="button" id="cancelEdit" class="secondary hidden">Cancelar edição</button><button type="submit" class="primary" id="saveBtn">Salvar parada</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section id="history" class="view">
+    <div class="pagehead"><div><h2>Histórico de paradas</h2><p class="sub">Consulte e edite os registros realizados.</p></div></div>
+    <div class="filters">
+      <div class="field"><label>Data inicial</label><input id="hFrom" type="date"></div>
+      <div class="field"><label>Data final</label><input id="hTo" type="date"></div>
+      <div class="field"><label>Linha</label><select id="hLine"><option value="">Todas</option></select></div>
+      <div class="field"><label>Motivo</label><select id="hCategory"><option value="">Todos</option></select></div>
+    </div>
+    <div class="tablewrap"><table class="table"><thead><tr><th>Data</th><th>Linha / equipamento</th><th>Motivo</th><th>Horário</th><th>Duração</th><th>Status</th><th class="no-print">Ações</th></tr></thead><tbody id="historyBody"></tbody></table></div>
+  </section>
+
+  <section id="reports" class="view">
+    <div class="pagehead"><div><h2>Relatórios</h2><p class="sub">Resumo por dia ou período, linha, equipamento e motivo.</p></div><div class="actions no-print"><button class="secondary" id="csvBtn">Exportar Excel (CSV)</button><button class="secondary" id="pngBtn">Baixar imagem</button><button class="primary" onclick="window.print()">Salvar PDF</button></div></div>
+    <div class="filters no-print">
+      <div class="field"><label>Data inicial</label><input id="rFrom" type="date"></div>
+      <div class="field"><label>Data final</label><input id="rTo" type="date"></div>
+      <div class="field"><label>Linha</label><select id="rLine"><option value="">Todas</option></select></div>
+      <div class="field"><label>Motivo</label><select id="rCategory"><option value="">Todos</option></select></div>
+    </div>
+    <div class="card">
+      <div class="report-head"><div><strong>Controle de Paradas da Produção</strong><div class="muted" id="reportPeriod">Período selecionado</div></div><div style="text-align:right"><div class="muted">Tempo total parado</div><div class="report-total" id="reportTotal">0 min</div></div></div>
+      <div id="reportContent"></div>
+    </div>
+  </section>
+
+  <section id="recurrence" class="view">
+    <div class="pagehead"><div><h2>Reincidência</h2><p class="sub">Identifique equipamentos e motivos que mais se repetem.</p></div></div>
+    <div class="field" style="max-width:240px;margin-bottom:14px"><label>Mês de referência</label><input type="month" id="recMonth"></div>
+    <div class="tablewrap"><table class="table"><thead><tr><th>Linha</th><th>Equipamento / ponto</th><th>Motivo</th><th>Ocorrências</th><th>Tempo parado</th></tr></thead><tbody id="recBody"></tbody></table></div>
+  </section>
+
+  <section id="settings" class="view">
+    <div class="pagehead"><div><h2>Configurações</h2><p class="sub">Conexão do banco de dados para uso compartilhado.</p></div></div>
+    <div class="notice">Sem configurar o Supabase, o sistema funciona em modo local e os dados ficam apenas neste navegador. Para operação real com vários usuários, configure o projeto e aplique o arquivo <b>supabase-schema.sql</b>.</div>
+    <div class="card">
+      <h3>Conectar ao Supabase</h3>
+      <p class="muted">Cole a URL do projeto e a chave pública (anon/publishable). Nunca coloque a chave service_role neste site.</p>
+      <div class="formgrid">
+        <div class="field full"><label>Project URL</label><input id="supabaseUrl" placeholder="https://seu-projeto.supabase.co"></div>
+        <div class="field full"><label>Publishable / anon key</label><input id="supabaseKey" placeholder="Chave pública do projeto"></div>
+      </div>
+      <div class="form-actions"><button id="disconnectBtn" class="danger">Desconectar</button><button id="connectBtn" class="primary">Conectar</button></div>
+      <p id="configStatus" class="muted"></p>
+    </div>
+    <div class="card section">
+      <h3>Linhas e equipamentos cadastrados</h3>
+      <div id="lineCatalog" class="list"></div>
+    </div>
+  </section>
+  <div class="footer">Controle de Paradas da Produção • Protótipo inicial</div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+const LINES = {
+ "SERAC 2007": [
+ "Man. Posicionadora Fujinox","Man. Orientadora Fujinox","Man. Rotuladora","Man. Envasadora Serac 1L","Man. Armadora de Caixa","Man. Encaixotadora Gravitacional","Man. Balança Encaixotadora Pacform","Man. Seladora de Caixa Pacform","Man. Robô","Man. Sistema de Rejeito Câmera","Man. Esteira Piso Superior","Man. Esteira Piso Inferior","Man. Elevador de Tampas Serac","Man. Compressor","Man. Linha de Ar Comprimido","Man. Inkjet Frasco Serac","Man. Inkjet Caixa Serac","Man. Alimentador de Frascos"
+ ],
+ "SERAC 2023": [
+ "Man. Posicionadora Fujinox","Man. Orientadora Fujinox","Man. Rotuladora","Man. Envasadora Serac 1L","Man. Esteira Piso Superior","Man. Esteira Piso Inferior","Man. Elevador de Tampas Serac","Man. Compressor","Man. Linha de Ar Comprimido","Man. Inkjet Frasco Serac","Man. Inkjet Caixa Serac","Man. Alimentador de Frascos"
+ ],
+ "Bombona 20 L": [
+ "Man. Software / Sistema de Controle","Man. Cuba de Óleo","Man. Sistema de Pedir Produto","Man. Válvula de Óleo","Man. Filtro de Óleo","Man. Balança","Man. Sistema de Envase","Man. Esteira Transportadora","Man. Sistema de Rotulagem","Man. Sensores / Sistema Elétrico","Man. Pneumática / Linha de Ar Comprimido","Outros"
+ ],
+ "Envase de Tambores e IBCs": [
+ "Man. Tanques de Produto","Man. Sistema de Alimentação de Óleo","Man. Válvulas de Produto","Man. Filtro de Óleo","Man. Lança de Envase","Man. Gabarito de Envase","Man. Sistema de Pesagem","Man. Painel de Controle","Man. Comandos Elétricos","Man. Sensores da Máquina","Man. Esteira Transportadora","Man. Mesa de Saída","Man. Disjuntor Geral","Man. Sistema de Sobe/Desce da Lança","Man. Sistema de Movimentação da Lança","Man. Sistema de Selagem","Man. Ferramentas de Fechamento","Man. Sistema de Identificação e Etiquetagem","Man. Liberação de Produto pelo Blending","Man. Outros"
+ ]
+};
+const CATEGORIES = ["Mecânica/Elétrica","Operacional","Falta de material","Qualidade","Setup / Troca de produto","Manutenção preventiva","DDS","Treinamento","Refeição","Falta de programação","Outros"];
+const $ = id => document.getElementById(id);
+let records = [], supabase = null, cloud = false, currentUser = null;
+
+function uid(){return (crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2))}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function localDate(d=new Date()){const z=new Date(d.getTime()-d.getTimezoneOffset()*60000);return z.toISOString().slice(0,10)}
+function toLocalInput(v){if(!v)return "";const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+function fmtDate(v){return v?new Date(v).toLocaleDateString("pt-BR"):"—"}
+function fmtTime(v){return v?new Date(v).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"Em andamento"}
+function mins(r){if(!r.start_at)return 0;const end=r.end_at?new Date(r.end_at):null;const n=Math.max(0,Math.round(((end||new Date())-new Date(r.start_at))/60000));return n}
+function dur(n){const h=Math.floor(n/60),m=n%60;return h?`${h}h ${String(m).padStart(2,"0")}min`:`${m} min`}
+function startOfDay(s){return new Date(s+"T00:00:00").getTime()}
+function fillSelect(id,values,first){const el=$(id);if(!el)return;el.innerHTML=`<option value="">${first}</option>`+values.map(v=>`<option>${esc(v)}</option>`).join("")}
+function initSelects(){
+ fillSelect("line",Object.keys(LINES),"Selecione a linha");
+ ["hLine","rLine"].forEach(id=>fillSelect(id,Object.keys(LINES),"Todas"));
+ ["category","hCategory","rCategory"].forEach((id,i)=>fillSelect(id,CATEGORIES,i?"Todos":"Selecione o motivo"));
+}
+function updateEquipment(){
+ const line=$("line").value, wrap=$("equipmentWrap"), sel=$("equipment");
+ const list=LINES[line]||[];
+ if(list.length){wrap.classList.remove("hidden");sel.required=true;sel.innerHTML='<option value="">Selecione o equipamento / ponto</option>'+list.map(x=>`<option>${esc(x)}</option>`).join("")}
+ else{wrap.classList.add("hidden");sel.required=false;sel.innerHTML='<option value="">Não se aplica</option>'}
+}
+function loadLocal(){try{return JSON.parse(localStorage.getItem("productionStops")||"[]")}catch{return []}}
+function saveLocal(){localStorage.setItem("productionStops",JSON.stringify(records))}
+function normalize(row){return {id:row.id,line:row.line,equipment:row.equipment||"",category:row.category,description:row.description,start_at:row.start_at,end_at:row.end_at||null,created_at:row.created_at||new Date().toISOString()}}
+async function refresh(){
+ if(cloud){const {data,error}=await supabase.from("production_stops").select("*").order("start_at",{ascending:false});if(error)throw error;records=data.map(normalize)}
+ else records=loadLocal();
+ renderAll();
+}
+async function persist(r,isEdit){
+ if(cloud){let q=isEdit?supabase.from("production_stops").update(r).eq("id",r.id):supabase.from("production_stops").insert(r);const {error}=await q;if(error)throw error}
+ else{const idx=records.findIndex(x=>x.id===r.id);if(idx>=0)records[idx]=r;else records.push(r);saveLocal()}
+ await refresh();
+}
+function filtered(prefix){
+ const from=$(prefix+"From")?.value||"",to=$(prefix+"To")?.value||"",line=$(prefix+"Line")?.value||"",cat=$(prefix+"Category")?.value||"";
+ return records.filter(r=>(!from||new Date(r.start_at).getTime()>=startOfDay(from))&&(!to||new Date(r.start_at).getTime()<startOfDay(to)+86400000)&&(!line||r.line===line)&&(!cat||r.category===cat));
+}
+function renderDashboard(){
+ const today=localDate(), rs=records.filter(r=>localDate(new Date(r.start_at))===today), total=rs.reduce((a,r)=>a+mins(r),0), open=records.filter(r=>!r.end_at);
+ $("mTodayCount").textContent=rs.length;$("mTodayDuration").textContent=dur(total);$("mOpen").textContent=open.length;
+ const sums=Object.keys(LINES).map(line=>({line,total:rs.filter(r=>r.line===line).reduce((a,r)=>a+mins(r),0)})).sort((a,b)=>b.total-a.total);
+ $("mTopLine").textContent=sums[0]?.total?sums[0].line:"—";$("mTopLineTime").textContent=dur(sums[0]?.total||0);
+ $("lineSummary").innerHTML=sums.map(x=>`<div class="item"><div><strong>${esc(x.line)}</strong><span class="muted">${rs.filter(r=>r.line===x.line).length} ocorrência(s)</span></div><b>${dur(x.total)}</b></div>`).join("");
+ $("openList").innerHTML=open.length?open.map(r=>`<div class="item"><div><strong>${esc(r.line)}${r.equipment?" • "+esc(r.equipment):""}</strong><span class="muted">${esc(r.category)} • início ${fmtTime(r.start_at)}</span></div><span class="status">Em andamento</span></div>`).join(""):'<div class="empty">Nenhuma parada em andamento.</div>';
+}
+function actionButtons(r){return `<div class="actions no-print"><button class="secondary small" onclick="editRecord('${r.id}')">Editar</button></div>`}
+function renderHistory(){
+ const rs=filtered("h").sort((a,b)=>new Date(b.start_at)-new Date(a.start_at));
+ $("historyBody").innerHTML=rs.length?rs.map(r=>`<tr><td>${fmtDate(r.start_at)}</td><td><b>${esc(r.line)}</b><br><span class="muted">${esc(r.equipment||"—")}</span></td><td>${esc(r.category)}<br><span class="muted">${esc(r.description)}</span></td><td>${fmtTime(r.start_at)} às ${r.end_at?fmtTime(r.end_at):"—"}</td><td>${dur(mins(r))}</td><td><span class="status ${r.end_at?"closed":""}">${r.end_at?"Encerrada":"Em andamento"}</span></td><td>${actionButtons(r)}</td></tr>`).join(""):'<tr><td colspan="7" class="empty">Nenhum registro encontrado.</td></tr>';
+}
+function renderReport(){
+ const rs=filtered("r").sort((a,b)=>Object.keys(LINES).indexOf(a.line)-Object.keys(LINES).indexOf(b.line)||new Date(a.start_at)-new Date(b.start_at));
+ const total=rs.reduce((a,r)=>a+mins(r),0);$("reportTotal").textContent=dur(total);
+ const from=$("rFrom").value,to=$("rTo").value;$("reportPeriod").textContent=from||to?`${from?fmtDate(from):"Início"} até ${to?fmtDate(to):"Hoje"}`:"Todos os registros";
+ $("reportContent").innerHTML=Object.keys(LINES).map(line=>{const list=rs.filter(r=>r.line===line);if(!list.length)return "";const sum=list.reduce((a,r)=>a+mins(r),0);return `<div class="line-report"><h4>${esc(line)} <span class="line-total">— ${dur(sum)} total</span></h4><div class="tablewrap"><table class="table"><thead><tr><th>Data</th><th>Horário</th><th>Equipamento / ponto</th><th>Motivo e descrição</th><th>Tempo parado</th></tr></thead><tbody>${list.map(r=>`<tr><td>${fmtDate(r.start_at)}</td><td>${fmtTime(r.start_at)} às ${r.end_at?fmtTime(r.end_at):"Em andamento"}</td><td>${esc(r.equipment||"—")}</td><td><b>${esc(r.category)}</b><br>${esc(r.description)}</td><td>${dur(mins(r))}</td></tr>`).join("")}</tbody></table></div></div>`}).join("")||'<div class="empty">Nenhum registro para os filtros selecionados.</div>';
+}
+function renderRecurrence(){
+ const month=$("recMonth").value||localDate().slice(0,7);
+ const map={};records.filter(r=>localDate(new Date(r.start_at)).slice(0,7)===month).forEach(r=>{const key=[r.line,r.equipment||"—",r.category].join("|");if(!map[key])map[key]={line:r.line,equipment:r.equipment||"—",category:r.category,count:0,total:0};map[key].count++;map[key].total+=mins(r)});
+ const arr=Object.values(map).sort((a,b)=>b.total-a.total||b.count-a.count);
+ $("recBody").innerHTML=arr.length?arr.map(x=>`<tr><td>${esc(x.line)}</td><td>${esc(x.equipment)}</td><td>${esc(x.category)}</td><td>${x.count}</td><td>${dur(x.total)}</td></tr>`).join(""):'<tr><td colspan="5" class="empty">Sem ocorrências neste mês.</td></tr>';
+}
+function renderCatalog(){$("lineCatalog").innerHTML=Object.entries(LINES).map(([line,items])=>`<div class="item"><div><strong>${esc(line)}</strong><span class="muted">${items.length} opções de equipamento / ponto</span></div><span class="tag">${line.startsWith("SERAC")?"Seleção de equipamento":"Lista específica"}</span></div>`).join("")}
+function renderAll(){renderDashboard();renderHistory();renderReport();renderRecurrence();renderCatalog()}
+function showView(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===id));if(id==="reports")renderReport()}
+function resetForm(){ $("stopForm").reset();$("recordId").value="";$("formTitle").textContent="Registrar parada";$("saveBtn").textContent="Salvar parada";$("cancelEdit").classList.add("hidden");$("durationPreview").classList.add("hidden");updateEquipment()}
+window.editRecord=function(id){const r=records.find(x=>x.id===id);if(!r)return;showView("register");$("recordId").value=r.id;$("line").value=r.line;updateEquipment();$("equipment").value=r.equipment||"";$("category").value=r.category;$("description").value=r.description;$("startAt").value=toLocalInput(r.start_at);$("endAt").value=toLocalInput(r.end_at);$("formTitle").textContent="Editar parada";$("saveBtn").textContent="Salvar alterações";$("cancelEdit").classList.remove("hidden");previewDuration()};
+function previewDuration(){const s=$("startAt").value,e=$("endAt").value,box=$("durationPreview");if(!s){box.classList.add("hidden");return}const a=new Date(s),b=e?new Date(e):new Date();if(e&&b<a){box.textContent="O horário final não pode ser anterior ao horário inicial.";box.classList.remove("hidden");return}box.textContent=`Duração calculada: ${dur(Math.max(0,Math.round((b-a)/60000)))}${e?"":" (parada em andamento)"}`;box.classList.remove("hidden")}
+$("line").addEventListener("change",updateEquipment);["startAt","endAt"].forEach(id=>$(id).addEventListener("input",previewDuration));
+$("stopForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("recordId").value||uid(),start=new Date($("startAt").value),end=$("endAt").value?new Date($("endAt").value):null;if(end&&end<start){alert("O horário de término não pode ser anterior ao início.");return}
+ const r={id,line:$("line").value,equipment:$("equipment").value,category:$("category").value,description:$("description").value.trim(),start_at:start.toISOString(),end_at:end?end.toISOString():null};
+ try{await persist(r,!!$("recordId").value);resetForm();showView("history");alert("Registro salvo com sucesso.")}catch(err){alert("Não foi possível salvar: "+err.message)}
+});
+$("cancelEdit").onclick=()=>{resetForm();showView("history")};
+["hFrom","hTo","hLine","hCategory","rFrom","rTo","rLine","rCategory","recMonth"].forEach(id=>$(id).addEventListener("change",()=>{renderHistory();renderReport();renderRecurrence()}));
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+$("pngBtn").onclick=async()=>{const target=document.querySelector("#reports .card");if(!window.html2canvas){alert("Não foi possível carregar a ferramenta de imagem. Verifique a conexão com a internet.");return}try{const canvas=await html2canvas(target,{scale:2,backgroundColor:"#ffffff"});const a=document.createElement("a");a.href=canvas.toDataURL("image/png");a.download="relatorio_paradas.png";a.click()}catch(err){alert("Não foi possível gerar a imagem: "+err.message)}};
+$("csvBtn").onclick=()=>{const rs=filtered("r").sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));const rows=[["Data","Linha","Equipamento","Motivo","Descrição","Início","Término","Duração (min)","Status"],...rs.map(r=>[fmtDate(r.start_at),r.line,r.equipment,r.category,r.description,fmtTime(r.start_at),r.end_at?fmtTime(r.end_at):"",mins(r),r.end_at?"Encerrada":"Em andamento"])];const csv="\uFEFF"+rows.map(row=>row.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));a.download="relatorio_paradas.csv";a.click();URL.revokeObjectURL(a.href)};
+function loadConfig(){const c=JSON.parse(localStorage.getItem("supabaseConfig")||"{}");$("supabaseUrl").value=c.url||"";$("supabaseKey").value=c.key||""}
+async function connect(url,key,auto=false){
+ if(!window.supabase){$("configStatus").textContent="Não foi possível carregar a biblioteca Supabase. Verifique a conexão com a internet.";return}
+ try{const client=window.supabase.createClient(url,key);const {data:{session},error}=await client.auth.getSession();if(error)throw error;supabase=client;cloud=true;localStorage.setItem("supabaseConfig",JSON.stringify({url,key}));$("connectionBadge").textContent="Banco conectado";$("localNotice").classList.add("hidden");$("loginScreen").classList.toggle("hidden",!!session);$("mainApp").classList.toggle("hidden",!session);$("logoutBtn").classList.toggle("hidden",!session);if(session){currentUser=session.user;await refresh()}else if(!auto){$("configStatus").textContent="Conexão configurada. Entre com um usuário criado no Supabase."}
+ }catch(err){cloud=false;$("configStatus").textContent="Erro na conexão: "+err.message}
+}
+$("connectBtn").onclick=()=>connect($("supabaseUrl").value.trim(),$("supabaseKey").value.trim());
+$("disconnectBtn").onclick=()=>{localStorage.removeItem("supabaseConfig");location.reload()};
+$("loginBtn").onclick=async()=>{try{const {data,error}=await supabase.auth.signInWithPassword({email:$("loginEmail").value,password:$("loginPassword").value});if(error)throw error;currentUser=data.user;$("loginScreen").classList.add("hidden");$("mainApp").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");await refresh()}catch(e){$("loginError").textContent=e.message}};
+$("logoutBtn").onclick=async()=>{if(supabase)await supabase.auth.signOut();location.reload()};
+async function boot(){
+ initSelects();$("recMonth").value=localDate().slice(0,7);loadConfig();
+ const cfg=JSON.parse(localStorage.getItem("supabaseConfig")||"{}");
+ if(cfg.url&&cfg.key){await connect(cfg.url,cfg.key,true);if(!cloud){records=loadLocal();renderAll()}}
+ else{records=loadLocal();renderAll()}
+}
+boot();
+</script>
+</body>
+</html>
